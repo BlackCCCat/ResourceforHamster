@@ -18,9 +18,15 @@ clip={'combine':[{'shortcut':'#readSystemPasteboard'},{'shortcut':'#showPasteboa
 calc_action={'combine':[{'character':'V'},{'keyboardType':'numeric'}]}
 eng_calc_action={'combine':[{'keyboardType':'pinyin'},{'character':'V'},{'keyboardType':'numeric'}]}
 legacy=[];bad_date=[];orq=[];remote_refs=[];actions={};missing_refs=[];native_icons=set()
+legacy_state_keys = {
+ 'conditionKey', 'conditionValue', 'notification', 'notificationType',
+ 'uppercasedStateForegroundStyle', 'uppercasedStateAction',
+ 'capsLockedStateForegroundStyle', 'preeditStateAction',
+}
 def walk(v,path,keys):
  if isinstance(v,dict):
   for k,x in v.items():
+   assert k not in legacy_state_keys, ('Legacy skin state', path, k)
    if k=='shortcutCommand':legacy.append(path)
    if k=='sendKeys' and x=='orc':bad_date.append(path)
    if k=='sendKeys' and x=='orq':orq.append(path)
@@ -69,6 +75,8 @@ assert not bad_date,bad_date
 assert not remote_refs,remote_refs
 assert orq
 conf=yaml.safe_load(render['config.yaml'])
+assert conf['schemaVersion'] == 2
+assert set(conf['pinyin']) == {'phone', 'pad'}
 assert 'fontFace' not in conf
 from verify_theme_geometry import verify_theme_geometry
 print('PASS: theme geometry parity:',verify_theme_geometry(render),'pairs')

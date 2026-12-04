@@ -136,17 +136,15 @@ local systemKeys = import '../../components/systemKeys/index.libsonnet';
           if context.Settings.show_swipe then (if std.objectHas(swipeDown, '1') then 'number1ButtonDownForegroundStyle' else null) else null,
         ]),
         action: { character: '@' },
-        notification: 'number1ButtonNotification',
+        preediting: {
+          backgroundStyle: 'alphabeticBackgroundStyle',
+          foregroundStyle: 'number1ButtonPreeditForegroundStyle',
+          action: { character: "'" },
+        },
       },
       number1ButtonSpecialForegroundStyle:
         // 生成 1 键字符组合前景。
         makeFunctionTextForegroundStyle('@!:', fontSize['中文九键字符键前景文字大小'], center['中文九键字符前景偏移']),
-      number1ButtonNotification: {
-        notificationType: 'preeditChanged',
-        backgroundStyle: 'alphabeticBackgroundStyle',
-        foregroundStyle: 'number1ButtonPreeditForegroundStyle',
-        action: { character: "'" },
-      },
       number1ButtonPreeditForegroundStyle:
         // 生成 1 键预编辑文案前景。
         makeFunctionTextForegroundStyle('分词', fontSize['中文九键字符键前景文字大小'], center['中文九键字符前景偏移']),
@@ -196,7 +194,9 @@ local systemKeys = import '../../components/systemKeys/index.libsonnet';
           fontSize['按键前景文字大小'] - 3,
           center['功能键前景文字偏移'] { y: 0.5 }
         ),
-      cn2enButton: sharedSystemKeys.cn2enButton,
+      cn2enButton: sharedSystemKeys.cn2enButton {
+        preediting+: { swipeUpAction:: null },
+      },
       cn2enButtonForegroundStyle: sharedSystemKeys.cn2enButtonForegroundStyle,
       cn2enButtonHintSymbolsStyle: super['cn2enButtonHintSymbolsStyle'] + {
         symbolStyles: [
@@ -210,13 +210,6 @@ local systemKeys = import '../../components/systemKeys/index.libsonnet';
       cn2enButtonHintSymbolsStyleOf4: sharedSystemKeys.cn2enButtonHintSymbolsStyleOf4,
       cn2enButtonHintSymbolsStyleOf6: sharedSystemKeys.cn2enButtonHintSymbolsStyleOf6,
       cn2enButtonHintSymbolsStyleOf8: sharedSystemKeys.cn2enButtonHintSymbolsStyleOf8,
-      spaceRightButtonPreeditNotification: {
-        notificationType: 'preeditChanged',
-        backgroundStyle: 'alphabeticBackgroundStyle',
-        foregroundStyle: 'spaceRightButtonPreeditForegroundStyle',
-        action: context.Settings.tips_button_action,
-        hintSymbolsStyle: 'cn2enButtonHintSymbolsStyle',
-      },
       spaceRightButtonPreeditForegroundStyle:
         // 生成提示灯泡前景。
         makeFunctionSystemImageForegroundStyle(
@@ -226,19 +219,16 @@ local systemKeys = import '../../components/systemKeys/index.libsonnet';
       cleanButton: createButtonWithHints('clean', layout[sizeName].cleanButton, {}, $, false) + {
         backgroundStyle: 'systemButtonBackgroundStyle',
         action: { shortcut: '#换行' },
-        notification: ['cleanButtonPreeditNotification'],
+        preediting: {
+          foregroundStyle: 'cleanButtonPreeditForegroundStyle',
+          action: if context.withFunctionsRow then { shortcut: '#重输' } else { shortcut: '#rimeNextPage' },
+          [if !context.withFunctionsRow then 'swipeUpAction']: { shortcut: '#rimePreviousPage' },
+          [if !context.withFunctionsRow then 'swipeDownAction']: { shortcut: '#rimeNextPage' },
+        },
       },
       cleanButtonForegroundStyle:
         // 生成换行键前景。
         makeFunctionTextForegroundStyle('换行', fontSize['按键前景文字大小'] - 3),
-      cleanButtonPreeditNotification: {
-        notificationType: 'preeditChanged',
-        backgroundStyle: 'systemButtonBackgroundStyle',
-        foregroundStyle: 'cleanButtonPreeditForegroundStyle',
-        action: if context.withFunctionsRow then { shortcut: '#重输' } else { shortcut: '#rimeNextPage' },
-        [if context.withFunctionsRow then null else 'swipeUpAction']: { shortcut: '#rimePreviousPage' },
-        [if context.withFunctionsRow then null else 'swipeDownAction']: { shortcut: '#rimeNextPage' },
-      },
       cleanButtonPreeditForegroundStyle:
         if context.withFunctionsRow then
           // 生成功能行开启时的重输前景。
@@ -255,7 +245,6 @@ local systemKeys = import '../../components/systemKeys/index.libsonnet';
       },
       spaceButtonForegroundStyle: sharedSystemKeys.spaceButtonForegroundStyle,
       spaceButtonForegroundStyle1: if std.objectHas(sharedSystemKeys, 'spaceButtonForegroundStyle1') then sharedSystemKeys.spaceButtonForegroundStyle1 else {},
-      spaceButtonPreeditNotification: sharedSystemKeys.spaceButtonPreeditNotification,
       backspaceButton: createButtonWithHints('backspace', layout[sizeName].backspaceButton, {}, $, false) + {
         backgroundStyle: 'systemButtonBackgroundStyle',
         action: 'backspace',
@@ -267,19 +256,8 @@ local systemKeys = import '../../components/systemKeys/index.libsonnet';
         // 生成退格键前景。
         makeFunctionSystemImageForegroundStyle('delete.left', fontSize['数字键盘数字前景字体大小'] - 3),
       enterButton: createButtonWithHints('enter', layout[sizeName].enterButton, {}, $, false) + {
-        backgroundStyle: [
-          { styleName: 'systemButtonBackgroundStyle', conditionKey: '$returnKeyType', conditionValue: [0, 2, 3, 5, 8, 10, 11] },
-          { styleName: 'enterButtonBlueBackgroundStyle', conditionKey: '$returnKeyType', conditionValue: [1, 4, 6, 7, 9] },
-        ],
-        foregroundStyle: [
-          { styleName: 'enterButtonForegroundStyle0', conditionKey: '$returnKeyType', conditionValue: [0, 2, 3, 5, 8, 10, 11] },
-          { styleName: 'enterButtonForegroundStyle14', conditionKey: '$returnKeyType', conditionValue: [1, 4] },
-          { styleName: 'enterButtonForegroundStyle6', conditionKey: '$returnKeyType', conditionValue: [6] },
-          { styleName: 'enterButtonForegroundStyle7', conditionKey: '$returnKeyType', conditionValue: [7] },
-          { styleName: 'enterButtonForegroundStyle9', conditionKey: '$returnKeyType', conditionValue: [9] },
-        ],
         action: 'enter',
-      },
+      } + utils.returnKeyStyles,
       enterButtonForegroundStyle0: {
         buttonStyleType: 'text',
         text: '回车',

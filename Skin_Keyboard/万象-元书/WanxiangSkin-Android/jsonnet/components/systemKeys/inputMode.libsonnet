@@ -1,4 +1,6 @@
 // 汇总 Shift 状态键与中英切换键，统一维护输入模式相关系统键。
+local editing = import './editing.libsonnet';
+
 local shiftPreeditSwipeActions(Settings) = {
   swipeUpAction: {
     character: if Settings.keyboard_layout == 26 && Settings.shift_config.preedit_swipeup_action == '辅助筛选' then '`' else "'",
@@ -35,19 +37,13 @@ local shiftModule = (
         ) + {
           backgroundStyle: 'systemButtonBackgroundStyle',
           action: 'shift',
-          uppercasedStateAction: 'shift',
-          capsLockedStateForegroundStyle: 'shiftButtonCapsLockedForegroundStyle',
-          uppercasedStateForegroundStyle: 'shiftButtonUppercasedForegroundStyle',
-          [if Settings.shift_config.enable_preedit then 'notification' else null]: [
-            'shiftButtonPreeditNotification',
-          ],
+          capsLocked: { foregroundStyle: 'shiftButtonCapsLockedForegroundStyle' },
+          uppercased: { foregroundStyle: 'shiftButtonUppercasedForegroundStyle' },
+          [if Settings.shift_config.enable_preedit then 'preediting']: {
+            foregroundStyle: 'shiftButtonPreeditForegroundStyle',
+            action: Settings.shift_config.preedit_action,
+          } + shiftPreeditSwipeActions(Settings),
         },
-        shiftButtonPreeditNotification: {
-          notificationType: 'preeditChanged',
-          backgroundStyle: 'systemButtonBackgroundStyle',
-          foregroundStyle: 'shiftButtonPreeditForegroundStyle',
-          action: Settings.shift_config.preedit_action,
-        } + shiftPreeditSwipeActions(Settings),
         shiftButtonPreeditForegroundStyle:
           // 生成 Shift 预编辑图标前景。
           makeShiftForegroundStyle(
@@ -62,6 +58,16 @@ local shiftModule = (
 );
 
 local inputModeModule = (
+  local optionStyle(index) = 'cn2enButtonHintSymbolsForegroundStyleOf' + std.toString(index);
+  local optionState(option, index) = {
+    when: { rimeOption: option, value: true },
+    foregroundStyle: optionStyle(index),
+  };
+  local optionLabel(base, option, index) = base {
+    foregroundStyle: optionStyle(index + 1),
+    states: [optionState(option, index)],
+  };
+
   {
     build(theme, orientation, keyboardLayout, Settings, color, fontSize, center, createButton, baseHintStyles):: {
       cn2enButton: createButton(
@@ -75,9 +81,7 @@ local inputModeModule = (
         false
       ) + {
         action: { keyboardType: 'alphabetic' },
-        notification: [
-          'spaceRightButtonPreeditNotification',
-        ],
+        preediting: editing.tipsPreediting(Settings),
       },
       cn2enButtonForegroundStyle: {
         buttonStyleType: 'assetImage',
@@ -88,37 +92,19 @@ local inputModeModule = (
         center: center['功能键前景文字偏移'] { y: 0.5 },
       },
       cn2enButtonHintSymbolsStyleOf0: baseHintStyles.cn2enButtonHintSymbolsStyleOf0 {
-        foregroundStyle: [
-          { styleName: 'cn2enButtonHintSymbolsForegroundStyleOf0', conditionKey: 'rime$s2s', conditionValue: 'true' },
-          { styleName: 'cn2enButtonHintSymbolsForegroundStyleOf1', conditionKey: 'rime$s2t', conditionValue: 'true' },
-          { styleName: 'cn2enButtonHintSymbolsForegroundStyleOf2', conditionKey: 'rime$s2hk', conditionValue: 'true' },
-          { styleName: 'cn2enButtonHintSymbolsForegroundStyleOf3', conditionKey: 'rime$s2tw', conditionValue: 'true' },
+        foregroundStyle: optionStyle(0),
+        // 后匹配的状态优先，保留原先 s2s、s2t、s2hk、s2tw 的选择顺序。
+        states: [
+          optionState('s2tw', 3),
+          optionState('s2hk', 2),
+          optionState('s2t', 1),
+          optionState('s2s', 0),
         ],
       },
-      cn2enButtonHintSymbolsStyleOf4: baseHintStyles.cn2enButtonHintSymbolsStyleOf4 {
-        foregroundStyle: [
-          { styleName: 'cn2enButtonHintSymbolsForegroundStyleOf4', conditionKey: 'rime$english_chinese', conditionValue: 'true' },
-          { styleName: 'cn2enButtonHintSymbolsForegroundStyleOf5', conditionKey: 'rime$english_chinese', conditionValue: 'false' },
-        ],
-      },
-      cn2enButtonHintSymbolsStyleOf6: baseHintStyles.cn2enButtonHintSymbolsStyleOf6 {
-        foregroundStyle: [
-          { styleName: 'cn2enButtonHintSymbolsForegroundStyleOf6', conditionKey: 'rime$super_tips', conditionValue: 'true' },
-          { styleName: 'cn2enButtonHintSymbolsForegroundStyleOf7', conditionKey: 'rime$super_tips', conditionValue: 'false' },
-        ],
-      },
-      cn2enButtonHintSymbolsStyleOf8: baseHintStyles.cn2enButtonHintSymbolsStyleOf8 {
-        foregroundStyle: [
-          { styleName: 'cn2enButtonHintSymbolsForegroundStyleOf8', conditionKey: 'rime$abbrev', conditionValue: 'true' },
-          { styleName: 'cn2enButtonHintSymbolsForegroundStyleOf9', conditionKey: 'rime$abbrev', conditionValue: 'false' },
-        ],
-      },
-      cn2enButtonHintSymbolsStyleOf10: baseHintStyles.cn2enButtonHintSymbolsStyleOf10 {
-        foregroundStyle: [
-          { styleName: 'cn2enButtonHintSymbolsForegroundStyleOf10', conditionKey: 'rime$chaifen_switch', conditionValue: 'true' },
-          { styleName: 'cn2enButtonHintSymbolsForegroundStyleOf11', conditionKey: 'rime$chaifen_switch', conditionValue: 'false' },
-        ],
-      },
+      cn2enButtonHintSymbolsStyleOf4: optionLabel(baseHintStyles.cn2enButtonHintSymbolsStyleOf4, 'english_chinese', 4),
+      cn2enButtonHintSymbolsStyleOf6: optionLabel(baseHintStyles.cn2enButtonHintSymbolsStyleOf6, 'super_tips', 6),
+      cn2enButtonHintSymbolsStyleOf8: optionLabel(baseHintStyles.cn2enButtonHintSymbolsStyleOf8, 'abbrev', 8),
+      cn2enButtonHintSymbolsStyleOf10: optionLabel(baseHintStyles.cn2enButtonHintSymbolsStyleOf10, 'chaifen_switch', 10),
       cn2enButtonHintSymbolsStyle: baseHintStyles.cn2enButtonHintSymbolsStyle {
         symbolStyles: [
           'cn2enButtonHintSymbolsStyleOf0',

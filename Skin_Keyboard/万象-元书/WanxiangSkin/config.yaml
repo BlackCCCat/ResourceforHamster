@@ -1,42 +1,43 @@
 alphabetic:
-  iPad:
+  pad:
     floating: "alphabetic_26_portrait"
     landscape: "ipad_alphabetic_26_landscape"
     portrait: "ipad_alphabetic_26_portrait"
-  iPhone:
+  phone:
     landscape: "alphabetic_26_landscape"
     portrait: "alphabetic_26_portrait"
 alphabetic26:
-  iPhone:
+  phone:
     landscape: "alphabetic_26_landscape"
     portrait: "alphabetic_26_portrait"
 author: "BlackCCCat"
 name: "万象键盘"
 numeric:
-  iPad:
+  pad:
     floating: "numeric_9_portrait"
     landscape: "ipad_numeric_9_landscape"
     portrait: "ipad_numeric_9_portrait"
-  iPhone:
+  phone:
     landscape: "numeric_9_landscape"
     portrait: "numeric_9_portrait"
 panel:
-  iPhone:
+  phone:
     landscape: "panel_landscape"
     portrait: "panel_portrait"
 pinyin:
-  iPad:
+  pad:
     floating: "pinyin_26_portrait"
     landscape: "ipad_pinyin_26_landscape"
     portrait: "ipad_pinyin_26_portrait"
-  iPhone:
+  phone:
     landscape: "pinyin_26_landscape"
     portrait: "pinyin_26_portrait"
 pinyin26:
-  iPhone:
+  phone:
     landscape: "pinyin_26_landscape"
     portrait: "pinyin_26_portrait"
+schemaVersion: 2
 temp_pinyin:
-  iPhone:
+  phone:
     landscape: "temp_pinyin_landscape"
     portrait: "temp_pinyin_portrait"

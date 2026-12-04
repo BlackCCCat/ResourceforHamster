@@ -8,7 +8,7 @@ local buttonBuilder = (
   local swipe_down = {};
   local resolvedOrderedKeys = specs.resolveOrderedKeys(Settings);
 
-  local createFunctionButton(key, bg, actionMap, swipeUpMap, swipeDownMap, repeatMap, swipeUp, swipeDown, size, isUpper=true, isNotification=true) = {
+  local createFunctionButton(key, bg, actionMap, swipeUpMap, swipeDownMap, repeatMap, swipeUp, swipeDown, size, preediting, isUpper=true) = {
     size: size,
     backgroundStyle: bg,
     foregroundStyle: std.filter(
@@ -19,32 +19,29 @@ local buttonBuilder = (
         if std.objectHas(swipeDown, key) then key + 'ButtonDownForegroundStyle' else null,
       ]
     ),
-    [if isUpper then 'uppercasedStateForegroundStyle']: std.filter(
-      function(x) x != null,
-      [
-        key + 'ButtonUppercasedStateForegroundStyle',
-        if std.objectHas(swipeUp, key) then key + 'ButtonUpForegroundStyle' else null,
-        if std.objectHas(swipeDown, key) then key + 'ButtonDownForegroundStyle' else null,
-      ]
-    ),
-    [if isUpper then 'capsLockedStateForegroundStyle']: self.uppercasedStateForegroundStyle,
+    [if isUpper || std.length(key) == 1 then 'uppercased']: {
+      [if isUpper then 'foregroundStyle']: std.filter(
+        function(x) x != null,
+        [
+          key + 'ButtonUppercasedStateForegroundStyle',
+          if std.objectHas(swipeUp, key) then key + 'ButtonUpForegroundStyle' else null,
+          if std.objectHas(swipeDown, key) then key + 'ButtonDownForegroundStyle' else null,
+        ]
+      ),
+      [if std.length(key) == 1 then 'action']: { character: std.asciiUpper(key) },
+    },
     hintStyle: key + 'ButtonHintStyle',
     [if std.objectHas(actionMap, key) && actionMap[key] != {} then 'action']: actionMap[key].action,
     [if std.objectHas(swipeUpMap, key) && swipeUpMap[key] != {} then 'swipeUpAction']: swipeUpMap[key].action,
     [if std.objectHas(swipeDownMap, key) && swipeDownMap[key] != {} then 'swipeDownAction']: swipeDownMap[key].action,
     [if std.objectHas(repeatMap, key) && repeatMap[key] != {} then 'repeatAction']: repeatMap[key].action,
-    [if std.length(key) == 1 then 'uppercasedStateAction']: {
-      character: std.asciiUpper(key),
-    },
     [if std.objectHas(swipeUp, key) then 'swipeUpAction']: swipeUp[key].action,
     [if std.objectHas(swipeDown, key) then 'swipeDownAction']: swipeDown[key].action,
     animation: ['ButtonScaleAnimation'],
-    [if isNotification then 'notification']: [key + 'ButtonPreeditNotification'],
+    [if preediting != null then 'preediting']: preediting,
   };
 
-  local createNotification(key, notificationType, bg, actionMap, swipeUpMap, swipeDownMap, repeatMap) = {
-    notificationType: notificationType,
-    backgroundStyle: bg,
+  local createPreediting(key, actionMap, swipeUpMap, swipeDownMap, repeatMap) = {
     foregroundStyle: key + 'ButtonPreeditForegroundStyle',
     [if std.objectHas(actionMap, key) && actionMap[key] != {} then 'action']: actionMap[key].action,
     [if std.objectHas(swipeUpMap, key) && swipeUpMap[key] != {} then 'swipeUpAction']: swipeUpMap[key].action,
@@ -66,17 +63,15 @@ local buttonBuilder = (
             swipeUp,
             swipeDown,
             size,
-            true,
-            specs.notificationEnabled(Settings, keyboardType, key)
-          ),
-          [key + 'ButtonPreeditNotification']: createNotification(
-            key,
-            'preeditChanged',
-            bg,
-            specs.resolveNotificationActionMap(keyboardType),
-            specs.notificationSwipeUpMap,
-            specs.notificationSwipeDownMap,
-            specs.notificationRepeatMap
+            if specs.notificationEnabled(Settings, keyboardType, key) then
+              createPreediting(
+                key,
+                specs.resolveNotificationActionMap(keyboardType),
+                specs.notificationSwipeUpMap,
+                specs.notificationSwipeDownMap,
+                specs.notificationRepeatMap
+              )
+            else null
           ),
         },
       orderedKeys,

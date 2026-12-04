@@ -34,18 +34,11 @@ local toolbar = import '../../components/toolbar/iPhone.libsonnet';
         [if std.objectHas(swipeUp, key) then 'swipeUpAction']: swipeUp[key].action,
         [if std.objectHas(swipeDown, key) then 'swipeDownAction']: swipeDown[key].action,
         [if std.length(key) == 1 && std.objectHas(numericData.number, 'number' + key) then 'hintSymbolsStyle']: 'number' + key + 'ButtonHintSymbolsStyle',
-        [if context.Settings.keyboard_layout == 9 && std.length(key) == 1 then 'notification']: [
-          'number' + key + 'ButtonNotification',
-        ],
+        [if context.Settings.keyboard_layout == 9 && std.length(key) == 1 then 'preediting']: {
+          foregroundStyle: 'number' + key + 'ButtonForegroundStyle',
+          action: { character: key },
+        },
       },
-
-  createNotification(key, bounds={}):: {
-    notificationType: 'preeditChanged',
-    [if bounds != {} then 'bounds']: bounds,
-    backgroundStyle: 'numberButtonBackgroundStyle',
-    foregroundStyle: 'number' + key + 'ButtonForegroundStyle',
-    action: { character: key },
-  },
 
   build(context, layoutSpec)::
     local theme = context.theme;
@@ -104,7 +97,6 @@ local toolbar = import '../../components/toolbar/iPhone.libsonnet';
     local useSwipeActions = !slideEnabled && symbolButtonHelper.secondaryActionMode(context.Settings) == 'swipe';
     local swipeTargets = symbolButtonHelper.swipeMapping(context.Settings);
     local createButton = self.createButtonFactory(context, swipeUp, swipeDown);
-    local createNotification = self.createNotification;
     swipeStyles.slideButtonStyles(theme) +
     (if useHintSymbols then hintSymbolsStyles.getStyle(theme, symbolButtonHelper.hintData) else {}) +
     {
@@ -221,10 +213,6 @@ local toolbar = import '../../components/toolbar/iPhone.libsonnet';
       for num in std.range(0, 9)
     } +
     {
-      ['number' + std.toString(num) + 'ButtonNotification']: createNotification(std.toString(num))
-      for num in std.range(0, 9)
-    } +
-    {
       symbolButton: {
         size: {
           height: '1/4',
@@ -267,15 +255,7 @@ local toolbar = import '../../components/toolbar/iPhone.libsonnet';
         action: {
           symbol: '.',
         },
-        notification: [
-          'spaceRightButtonPreeditNotification',
-        ],
-      },
-      spaceRightButtonPreeditNotification: {
-        notificationType: 'preeditChanged',
-        backgroundStyle: 'systemButtonBackgroundStyle',
-        foregroundStyle: 'spaceRightButtonForegroundStyle',
-        action: { character: '.' },
+        preediting: { action: { character: '.' } },
       },
       spaceRightButtonForegroundStyle:
         // 生成右侧句号前景。
@@ -291,47 +271,8 @@ local toolbar = import '../../components/toolbar/iPhone.libsonnet';
         // 生成等号键前景。
         makeFunctionTextForegroundStyle('=', fontSize['collection前景字体大小'], {}, { fontWeight: 0 }),
       enterButton: createButton('enter', {}, {}, $) + {
-        backgroundStyle: [
-          {
-            styleName: 'systemButtonBackgroundStyle',
-            conditionKey: '$returnKeyType',
-            conditionValue: [0, 2, 3, 5, 8, 10, 11],
-          },
-          {
-            styleName: 'enterButtonBlueBackgroundStyle',
-            conditionKey: '$returnKeyType',
-            conditionValue: [1, 4, 6, 7, 9],
-          },
-        ],
-        foregroundStyle: [
-          {
-            styleName: 'enterButtonForegroundStyle0',
-            conditionKey: '$returnKeyType',
-            conditionValue: [0, 2, 3, 5, 8, 10, 11],
-          },
-          {
-            styleName: 'enterButtonForegroundStyle14',
-            conditionKey: '$returnKeyType',
-            conditionValue: [1, 4],
-          },
-          {
-            styleName: 'enterButtonForegroundStyle6',
-            conditionKey: '$returnKeyType',
-            conditionValue: [6],
-          },
-          {
-            styleName: 'enterButtonForegroundStyle7',
-            conditionKey: '$returnKeyType',
-            conditionValue: [7],
-          },
-          {
-            styleName: 'enterButtonForegroundStyle9',
-            conditionKey: '$returnKeyType',
-            conditionValue: [9],
-          },
-        ],
         action: 'enter',
-      },
+      } + keyFactory.returnKeyStyles,
       // 回车键前景
       enterButtonForegroundStyle: makeEnterForegroundStyle('换行', false, false),
       enterButtonForegroundStyle0: makeEnterForegroundStyle('回车'),

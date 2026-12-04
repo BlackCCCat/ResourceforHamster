@@ -17,31 +17,22 @@ local toolbar = import '../../../components/toolbar/iPhone.libsonnet';
 local functionRow = import '../../../components/functionRow/index.libsonnet';
 local functionButtonStyles = import '../../../components/functionRow/styles.libsonnet';
 
-// 生成字母键通过 backslash 动作触发的前景通知。
-local createBackslashNotification(key, bounds={}) = {
-  notificationType: 'keyboardAction',
-  [if bounds != {} then 'bounds']: bounds,
-  backgroundStyle: 'alphabeticBackgroundStyle',
-  foregroundStyle: key + 'ButtonBackslashForegroundStyle',
-  notificationKeyboardAction: { sendKeys: 'backslash' },
-};
-
 {
   createButtonFactory(context, swipeUp, swipeDown, letters, swipeAssistMode='none', foregroundSwipeUp=swipeUp, foregroundSwipeDown=swipeDown)::
     keyFactory.createKeyboardButton(context, swipeUp, swipeDown, {
       actionFactory(key): { character: key },
       uppercasedActionFactory(key): { character: std.asciiUpper(key) },
-      notificationFactory(key):
-        if std.member(letters, key) then
-          std.filter(
-            function(x) x != null,
-            [
-              if swipeAssistMode == 'none' then key + 'ButtonBackslashNotification' else null,
-              if swipeAssistMode != 'none' then key + 'ButtonSwipeAssistNotification' else null,
-            ]
-          )
-        else
-          null,
+      stateOverrides(key):
+        if !std.member(letters, key) then {}
+        else if swipeAssistMode == 'none' then {
+          states: [{
+            when: { lastAction: { sendKeys: 'backslash' } },
+            foregroundStyle: key + 'ButtonBackslashForegroundStyle',
+          }],
+        }
+        else {
+          preediting: swipeAssist.preediting(key, swipeAssistMode),
+        },
       foregroundSwipeUp: foregroundSwipeUp,
       foregroundSwipeDown: foregroundSwipeDown,
     }),
@@ -112,10 +103,5 @@ local createBackslashNotification(key, bounds={}) = {
      else
        {}) +
     extra27HintStyles +
-    (if swipeAssistMode != 'none' then
-       swipeAssist.swipeAssistNotifications(letterSpecs, settings, rawSwipeUp, rawSwipeDown, swipeAssistMode)
-     else
-       {}) +
-    keyFactory.backslashNotifications(letterSpecs, createBackslashNotification) +
     systemKeys.buildReusable(context, keyboardLayout, hintStyles),
 }

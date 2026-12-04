@@ -22,6 +22,8 @@
 
 ## 安装与使用
 
+原版和 Android 版均需使用支持 [皮肤 Schema v2](https://ihsiao.com/apps/hamster/v3/docs/guides/skins/v2/overview/) 的元书版本。
+
 ### 方式一：安装已打包皮肤
 
 1. 在仓库 [Releases](https://github.com/BlackCCCat/ResourceforHamster/releases) 中下载最新的 `WanxiangSkin.cskin`。
@@ -178,7 +180,7 @@ button_insets: {
 
 | 值 | 行为 |
 | --- | --- |
-| `none` | 保留原始上下划动作和按键通知前景 |
+| `none` | 保留原始上下划动作和反斜杠触发的前景 |
 | `up` | 预编辑状态上划输入对应大写字母，原上划内容移入长按菜单 |
 | `down` | 预编辑状态下划输入对应大写字母，原下划内容移入长按菜单 |
 | `all` | 预编辑状态上下划都输入大写字母，原上划和下划内容依次移入长按菜单 |

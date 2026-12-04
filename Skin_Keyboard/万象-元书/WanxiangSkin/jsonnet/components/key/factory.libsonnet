@@ -211,14 +211,6 @@ local keyObjectFactories = (
       )
       for spec in specs
     },
-
-    backslashNotifications(specs, createBackslashNotification):: {
-      [spec.key + 'ButtonBackslashNotification']: createBackslashNotification(
-        spec.key,
-        if std.objectHas(spec, 'bounds') then spec.bounds else {}
-      )
-      for spec in specs
-    },
   }
 );
 
@@ -234,17 +226,29 @@ local returnKeyFactories = (
       ) +
       (if std.objectHas(extra, 'insets') then { insets: extra.insets } else {}),
 
-    makeNotification(returnKeyType, backgroundStyle, foregroundStyle):: {
-      notificationType: 'returnKeyType',
-      returnKeyType: returnKeyType,
-      backgroundStyle: backgroundStyle,
-      foregroundStyle: foregroundStyle,
+    // 统一回车键的默认样式与宿主指定类型的蓝色状态。
+    returnKeyStyles: {
+      backgroundStyle: 'systemButtonBackgroundStyle',
+      foregroundStyle: 'enterButtonForegroundStyle0',
+      states: [
+        {
+          when: { returnKeyType: spec.types },
+          backgroundStyle: 'enterButtonBlueBackgroundStyle',
+          foregroundStyle: 'enterButtonForegroundStyle' + spec.suffix,
+        }
+        for spec in [
+          { types: [1, 4], suffix: '14' },
+          { types: [6], suffix: '6' },
+          { types: [7], suffix: '7' },
+          { types: [9], suffix: '9' },
+        ]
+      ],
     },
   }
 );
 
 local keyboardButtonFactories = {
-  // 统一生成带大小写状态、上下划动作、长按和通知的字母类按键。
+  // 统一生成带大小写状态、上下划动作、长按和状态覆盖的字母类按键。
   createKeyboardButton(context, swipeUp, swipeDown, options):: (
     local swipeUpForeground =
       if std.objectHas(options, 'foregroundSwipeUp') then options.foregroundSwipeUp else swipeUp;
@@ -260,24 +264,22 @@ local keyboardButtonFactories = {
         ]
       );
     function(key, size, bounds, root, isUpper=true)
-      local notification =
-        if std.objectHas(options, 'notificationFactory') then options.notificationFactory(key) else null;
       {
         size: size,
         [if bounds != {} then 'bounds']: bounds,
         backgroundStyle: 'alphabeticBackgroundStyle',
         foregroundStyle: buildForegroundNames(key, false),
-        [if isUpper then 'uppercasedStateForegroundStyle']: buildForegroundNames(key, true),
-        [if isUpper then 'capsLockedStateForegroundStyle']: self.uppercasedStateForegroundStyle,
+        [if isUpper || std.length(key) == 1 then 'uppercased']: {
+          [if isUpper then 'foregroundStyle']: buildForegroundNames(key, true),
+          [if std.length(key) == 1 then 'action']: options.uppercasedActionFactory(key),
+        },
         hintStyle: key + 'ButtonHintStyle',
         action: options.actionFactory(key),
-        [if std.length(key) == 1 then 'uppercasedStateAction']: options.uppercasedActionFactory(key),
         [if std.objectHas(swipeUp, key) then 'swipeUpAction']: swipeUp[key].action,
         [if std.objectHas(swipeDown, key) then 'swipeDownAction']: swipeDown[key].action,
         [if std.objectHas(root, key + 'ButtonHintSymbolsStyle') then 'hintSymbolsStyle']: key + 'ButtonHintSymbolsStyle',
         animation: ['ButtonScaleAnimation'],
-        [if notification != null then 'notification']: notification,
-      }
+      } + (if std.objectHas(options, 'stateOverrides') then options.stateOverrides(key) else {})
   ),
 };
 

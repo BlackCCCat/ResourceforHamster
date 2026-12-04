@@ -6,13 +6,13 @@ local activeLayouts = if Settings.enable_layout_switcher then supportedLayouts e
 
 // iPhone 中文拼音与英文返回布局槽位：文件名由布局编号直接决定。
 local pinyinSlot(layout) = {
-  iPhone: {
+  phone: {
     portrait: 'pinyin_' + std.toString(layout) + '_portrait',
     landscape: 'pinyin_' + std.toString(layout) + '_landscape',
   },
 };
 local alphabeticSlot(layout) = {
-  iPhone: {
+  phone: {
     portrait: 'alphabetic_' + std.toString(layout) + '_portrait',
     landscape: 'alphabetic_' + std.toString(layout) + '_landscape',
   },
@@ -32,7 +32,7 @@ local directLayoutSlots = std.foldl(
 
 local layoutSwitcherSlot = if Settings.enable_layout_switcher then {
   keyboard_switcher: {
-    iPhone: {
+    phone: {
       portrait: 'keyboard_switcher_portrait',
       landscape: 'keyboard_switcher_landscape',
     },
@@ -42,50 +42,51 @@ local layoutSwitcherSlot = if Settings.enable_layout_switcher then {
 {
   activeLayouts:: activeLayouts,
   layoutSwitcherEnabled:: Settings.enable_layout_switcher,
+  schemaVersion: 2,
   author: 'BlackCCCat',
   name: '万象键盘',
   // 主槽：跟随 Custom.keyboard_layout，保持「默认布局」语义不变。
   pinyin: {
-    iPhone: {
+    phone: {
       portrait: 'pinyin_' + std.toString(defaultLayout) + '_portrait',
       landscape: 'pinyin_' + std.toString(defaultLayout) + '_landscape',
     },
-    iPad: {
+    pad: {
       portrait: 'ipad_pinyin_26_portrait',
       landscape: 'ipad_pinyin_26_landscape',
       floating: 'pinyin_' + std.toString(defaultLayout) + '_portrait',
     },
   },
   temp_pinyin: {
-    iPhone: {
+    phone: {
       portrait: 'temp_pinyin_portrait',
       landscape: 'temp_pinyin_landscape',
     },
   },
   alphabetic: {
-    iPhone: {
+    phone: {
       portrait: 'alphabetic_' + std.toString(defaultLayout) + '_portrait',
       landscape: 'alphabetic_' + std.toString(defaultLayout) + '_landscape',
     },
-    iPad: {
+    pad: {
       portrait: 'ipad_alphabetic_26_portrait',
       landscape: 'ipad_alphabetic_26_landscape',
       floating: 'alphabetic_' + std.toString(defaultLayout) + '_portrait',
     },
   },
   numeric: {
-    iPhone: {
+    phone: {
       portrait: 'numeric_9_portrait',
       landscape: 'numeric_9_landscape',
     },
-    iPad: {
+    pad: {
       portrait: 'ipad_numeric_9_portrait',
       landscape: 'ipad_numeric_9_landscape',
       floating: 'numeric_9_portrait',
     },
   },
   panel: {
-    iPhone: {
+    phone: {
       portrait: 'panel_portrait',
       landscape: 'panel_landscape',
     },

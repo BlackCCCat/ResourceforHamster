@@ -106,36 +106,10 @@
     else
       1,
 
-  buildAssistNotificationForegroundNames(settings, swipeUp, swipeDown, key)::
-    std.filter(
-      function(x) x != null,
-      [
-        key + 'ButtonForegroundStyle',
-        if settings.show_swipe && std.objectHas(swipeUp, key) then key + 'ButtonUpForegroundStyle' else null,
-        if settings.show_swipe && std.objectHas(swipeDown, key) then key + 'ButtonDownForegroundStyle' else null,
-      ]
-    ),
-
-  createSwipeAssistNotification(key, bounds, settings, swipeUp, swipeDown, mode):: {
-    notificationType: 'preeditChanged',
-    [if bounds != {} then 'bounds']: bounds,
-    backgroundStyle: 'alphabeticBackgroundStyle',
-    foregroundStyle: $.buildAssistNotificationForegroundNames(settings, swipeUp, swipeDown, key),
+  preediting(key, mode):: {
     hintStyle: key + 'ButtonSwipeAssistHintStyle',
     [if $.assistedDirectionEnabled(mode, 'up') then 'swipeUpAction']: { character: std.asciiUpper(key) },
     [if $.assistedDirectionEnabled(mode, 'down') then 'swipeDownAction']: { character: std.asciiUpper(key) },
-  },
-
-  swipeAssistNotifications(letterSpecs, settings, swipeUp, swipeDown, mode):: {
-    [spec.key + 'ButtonSwipeAssistNotification']: $.createSwipeAssistNotification(
-      spec.key,
-      if std.objectHas(spec, 'bounds') then spec.bounds else {},
-      settings,
-      swipeUp,
-      swipeDown,
-      mode
-    )
-    for spec in letterSpecs
   },
 
   extendHintDataForSwipeAssist(baseHintData, sourceMaps, letters, mode):: {

@@ -210,21 +210,15 @@ local styleFactories = import '../../../design/styleFactories.libsonnet';
       ) + {
         backgroundStyle: 'systemButtonBackgroundStyle',
         action: 'shift',
-        uppercasedStateAction: 'shift',
         foregroundStyle: 'shiftButtonForegroundStyle',
-        uppercasedStateForegroundStyle: 'shiftButtonUppercasedForegroundStyle',
-        capsLockedStateForegroundStyle: 'shiftButtonCapsLockedForegroundStyle',
-        [if Settings.shift_config.enable_preedit then 'notification' else null]: [
-          'rightShiftButtonPreeditNotification',
-        ],
+        uppercased: { foregroundStyle: 'shiftButtonUppercasedForegroundStyle' },
+        capsLocked: { foregroundStyle: 'shiftButtonCapsLockedForegroundStyle' },
+        [if Settings.shift_config.enable_preedit then 'preediting']: {
+          foregroundStyle: 'rightShiftButtonPreeditForegroundStyle',
+          action: Settings.shift_config.preedit_action,
+        } + inputMode.shiftPreeditSwipeActions(Settings),
         hintStyle:: null,
       },
-      rightShiftButtonPreeditNotification: {
-        notificationType: 'preeditChanged',
-        backgroundStyle: 'systemButtonBackgroundStyle',
-        foregroundStyle: 'rightShiftButtonPreeditForegroundStyle',
-        action: Settings.shift_config.preedit_action,
-      } + inputMode.shiftPreeditSwipeActions(Settings),
       rightShiftButtonPreeditForegroundStyle: makeSystemImageForeground(
         if Settings.shift_config.preedit_sf_symbol != '' then
           Settings.shift_config.preedit_sf_symbol

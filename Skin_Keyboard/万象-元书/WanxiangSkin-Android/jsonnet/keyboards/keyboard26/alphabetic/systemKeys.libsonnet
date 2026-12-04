@@ -106,9 +106,8 @@ local buttonInteraction = import '../../../components/key/interaction.libsonnet'
       ) + {
         backgroundStyle: 'systemButtonBackgroundStyle',
         action: 'shift',
-        uppercasedStateAction: 'shift',
-        capsLockedStateForegroundStyle: 'shiftButtonCapsLockedForegroundStyle',
-        uppercasedStateForegroundStyle: 'shiftButtonUppercasedForegroundStyle',
+        capsLocked: { foregroundStyle: 'shiftButtonCapsLockedForegroundStyle' },
+        uppercased: { foregroundStyle: 'shiftButtonUppercasedForegroundStyle' },
       },
       shiftButtonForegroundStyle: makeAlphabeticSystemImageForegroundStyle('shift'),
       shiftButtonUppercasedForegroundStyle: makeAlphabeticSystemImageForegroundStyle('shift.fill'),
@@ -264,54 +263,8 @@ local buttonInteraction = import '../../../components/key/interaction.libsonnet'
         false
       ) + {
         [if std.objectHas(hintStyles, 'enterButtonHintSymbolsStyle') then 'hintSymbolsStyle']: 'enterButtonHintSymbolsStyle',
-        backgroundStyle: [
-          {
-            styleName: 'systemButtonBackgroundStyle',
-            conditionKey: '$returnKeyType',
-            conditionValue: [0, 2, 3, 5, 8, 10, 11],
-          },
-          {
-            styleName: 'enterButtonBlueBackgroundStyle',
-            conditionKey: '$returnKeyType',
-            conditionValue: [1, 4, 6, 7, 9],
-          },
-        ],
-        foregroundStyle: [
-          {
-            styleName: 'enterButtonForegroundStyle0',
-            conditionKey: '$returnKeyType',
-            conditionValue: [0, 2, 3, 5, 8, 10, 11],
-          },
-          {
-            styleName: 'enterButtonForegroundStyle14',
-            conditionKey: '$returnKeyType',
-            conditionValue: [1, 4],
-          },
-          {
-            styleName: 'enterButtonForegroundStyle6',
-            conditionKey: '$returnKeyType',
-            conditionValue: [6],
-          },
-          {
-            styleName: 'enterButtonForegroundStyle7',
-            conditionKey: '$returnKeyType',
-            conditionValue: [7],
-          },
-          {
-            styleName: 'enterButtonForegroundStyle9',
-            conditionKey: '$returnKeyType',
-            conditionValue: [9],
-          },
-        ],
         action: 'enter',
-        notification: [
-          'garyReturnKeyTypeNotification',
-          'blueReturnKeyTypeNotification14',
-          'blueReturnKeyTypeNotification6',
-          'blueReturnKeyTypeNotification7',
-          'blueReturnKeyTypeNotification9',
-        ],
-      },
+      } + keyFactory.returnKeyStyles,
       // 回车键前景
       enterButtonForegroundStyle0: makeEnterForegroundStyle('Enter'),
       enterButtonForegroundStyle6: makeEnterForegroundStyle('Search', true),
@@ -326,13 +279,6 @@ local buttonInteraction = import '../../../components/key/interaction.libsonnet'
       alphabeticHintBackgroundStyle: makeHintBackground(),
       alphabeticHintSymbolsBackgroundStyle: hintSymbolsStyles['长按背景样式'],
       alphabeticHintSymbolsSelectedStyle: hintSymbolsStyles['长按选中背景样式'],
-
-      // returnKeyType 通知
-      garyReturnKeyTypeNotification: keyFactory.makeNotification([0, 2, 3, 5, 8, 10, 11], 'systemButtonBackgroundStyle', 'enterButtonForegroundStyle0'),
-      blueReturnKeyTypeNotification14: keyFactory.makeNotification([1, 4], 'enterButtonBlueBackgroundStyle', 'enterButtonForegroundStyle14'),
-      blueReturnKeyTypeNotification6: keyFactory.makeNotification([6], 'enterButtonBlueBackgroundStyle', 'enterButtonForegroundStyle6'),
-      blueReturnKeyTypeNotification7: keyFactory.makeNotification([7], 'enterButtonBlueBackgroundStyle', 'enterButtonForegroundStyle7'),
-      blueReturnKeyTypeNotification9: keyFactory.makeNotification([9], 'enterButtonBlueBackgroundStyle', 'enterButtonForegroundStyle9'),
     }
   ),
 }

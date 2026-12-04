@@ -18,7 +18,7 @@
 
 ## 按键组件
 
-- `jsonnet/components/key/factory.libsonnet`：按键、状态前景、长按包装和回车通知工厂。
+- `jsonnet/components/key/factory.libsonnet`：按键、大小写状态、长按包装和共用回车样式。
 - `jsonnet/components/key/interaction.libsonnet`：123Button/symbolButton 配置解析。
 - `jsonnet/components/key/longPress.libsonnet`：长按样式生成。
 - `jsonnet/components/key/swipe.libsonnet`：上下划与滑动气泡样式。

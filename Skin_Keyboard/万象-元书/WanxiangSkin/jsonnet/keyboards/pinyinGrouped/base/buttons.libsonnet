@@ -45,10 +45,10 @@
 
   // 从共享系统键集合提取分组拼音需要的按钮，并仅覆盖当前布局尺寸。
   commonSystemKeys(systemKeys, sizes, baseHintStyles):: {
-    // 分组拼音只使用 Shift 的常规状态，不继承 26 键的预编辑通知。
+    // 分组拼音只使用 Shift 的常规状态，不继承 26 键的预编辑动作。
     shiftButton: systemKeys.shiftButton {
       size: { width: sizes.shift },
-      notification:: null,
+      preediting:: null,
     },
     shiftButtonForegroundStyle: systemKeys.shiftButtonForegroundStyle,
     shiftButtonUppercasedForegroundStyle: systemKeys.shiftButtonUppercasedForegroundStyle,
@@ -73,7 +73,6 @@
 
     spaceButton: systemKeys.spaceButton { size: { width: sizes.space } },
     spaceButtonForegroundStyle: systemKeys.spaceButtonForegroundStyle,
-    spaceButtonPreeditNotification: systemKeys.spaceButtonPreeditNotification,
     spaceButtonForegroundStyle1: systemKeys.spaceButtonForegroundStyle1,
 
     spaceLeftButton: systemKeys.spaceLeftButton { size: { width: sizes.spaceLeft } },
@@ -82,13 +81,10 @@
     spaceRightButtonForegroundStyle: systemKeys.spaceRightButtonForegroundStyle,
     spaceRightButtonForegroundStyle2: systemKeys.spaceRightButtonForegroundStyle2,
 
-    spaceFirstButtonPreeditNotification: systemKeys.spaceFirstButtonPreeditNotification,
     spaceFirstButtonForegroundStyle: systemKeys.spaceFirstButtonForegroundStyle,
-    spaceSecondButtonPreeditNotification: systemKeys.spaceSecondButtonPreeditNotification,
     spaceSecondButtonForegroundStyle: systemKeys.spaceSecondButtonForegroundStyle,
     spaceSecondButtonForegroundStyle1: systemKeys.spaceSecondButtonForegroundStyle1,
 
-    spaceRightButtonPreeditNotification: systemKeys.spaceRightButtonPreeditNotification,
     spaceRightButtonPreeditForegroundStyle: systemKeys.spaceRightButtonPreeditForegroundStyle,
 
     cn2enButton: systemKeys.cn2enButton,

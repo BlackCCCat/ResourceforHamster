@@ -11,7 +11,7 @@ local build(theme, orientation) =
   base {
     cn2enButton: base.cn2enButton {
       action: { keyboardType: 'alphabetic' },
-      notification:: null,
+      preediting:: null,
     },
     // 临时拼音键盘中的中英切换键改为返回英文键盘。
     cn2enButtonForegroundStyle: styleFactories.makeSystemImageStyle(
@@ -25,10 +25,7 @@ local build(theme, orientation) =
     spaceButton: base.spaceButton {
       foregroundStyle: ['spaceButtonForegroundStyle', 'spaceButtonForegroundStyle1'],
       swipeUpAction: { sendKeys: 'Shift+space' },
-    },
-    spaceButtonPreeditNotification: base.spaceButtonPreeditNotification {
-      foregroundStyle: ['spaceButtonForegroundStyle', 'spaceButtonForegroundStyle1'],
-      swipeUpAction: { sendKeys: 'Shift+space' },
+      preediting+: { swipeUpAction: { sendKeys: 'Shift+space' } },
     },
     spaceButtonForegroundStyle1: styleFactories.makeTextStyle(
       'RIME',
@@ -39,17 +36,12 @@ local build(theme, orientation) =
     ),
     spaceFirstButton: base.spaceFirstButton {
       swipeUpAction: { sendKeys: 'Shift+space' },
-    },
-    spaceFirstButtonPreeditNotification: base.spaceFirstButtonPreeditNotification {
-      swipeUpAction: { sendKeys: 'Shift+space' },
+      preediting+: { swipeUpAction: { sendKeys: 'Shift+space' } },
     },
     spaceSecondButton: base.spaceSecondButton {
       foregroundStyle: ['spaceSecondButtonForegroundStyle', 'spaceSecondButtonForegroundStyle1'],
       swipeUpAction: { sendKeys: 'Shift+space' },
-    },
-    spaceSecondButtonPreeditNotification: base.spaceSecondButtonPreeditNotification {
-      foregroundStyle: ['spaceSecondButtonForegroundStyle', 'spaceSecondButtonForegroundStyle1'],
-      swipeUpAction: { sendKeys: 'Shift+space' },
+      preediting+: { swipeUpAction: { sendKeys: 'Shift+space' } },
     },
     spaceSecondButtonForegroundStyle1: styleFactories.makeTextStyle(
       'RIME',

@@ -33,6 +33,14 @@ local backspaceModule = (
   }
 );
 
+local tipsPreediting(Settings) = {
+  backgroundStyle: 'alphabeticBackgroundStyle',
+  foregroundStyle: 'spaceRightButtonPreeditForegroundStyle',
+  action: Settings.tips_button_action,
+  swipeUpAction: { character: '.' },
+  hintSymbolsStyle: 'cn2enButtonHintSymbolsStyle',
+};
+
 local spaceModule = (
   local styleFactories = import '../../design/styleFactories.libsonnet';
 
@@ -62,10 +70,7 @@ local spaceModule = (
       local makeWanxiangForegroundStyle(posX) =
         // 生成“万象”角标前景。
         makeTextForegroundStyle('万象', color[theme]['划动字符颜色'], -10, { x: posX, y: 0.8 });
-      local makeSpacePreeditNotification(foregroundStyle) = {
-        notificationType: 'preeditChanged',
-        backgroundStyle: 'alphabeticBackgroundStyle',
-        foregroundStyle: foregroundStyle,
+      local spacePreediting = {
         swipeUpAction: { shortcut: '#次选上屏' },
         swipeDownAction: { shortcut: '#三选上屏' },
       };
@@ -86,15 +91,9 @@ local spaceModule = (
           ],
           action: 'space',
           [if Settings.keyboard_layout == 26 then 'swipeUpAction']: { sendKeys: 'Shift+space' },
-          notification: [
-            'spaceButtonPreeditNotification',
-          ],
+          preediting: spacePreediting,
         },
         // 主空格键
-        spaceButtonPreeditNotification: makeSpacePreeditNotification([
-          'spaceButtonForegroundStyle',
-          if Settings.show_wanxiang then 'spaceButtonForegroundStyle1' else null,
-        ]),
         spaceButtonForegroundStyle: makeSpaceForegroundStyle(),
         spaceButtonForegroundStyle1: makeWanxiangForegroundStyle(0.9),
 
@@ -111,12 +110,9 @@ local spaceModule = (
           foregroundStyle: 'spaceFirstButtonForegroundStyle',
           action: 'space',
           [if Settings.keyboard_layout == 26 then 'swipeUpAction']: { sendKeys: 'Shift+space' },
-          notification: [
-            'spaceFirstButtonPreeditNotification',
-          ],
+          preediting: spacePreediting,
         },
         // 左侧空格键
-        spaceFirstButtonPreeditNotification: makeSpacePreeditNotification('spaceFirstButtonForegroundStyle'),
         spaceFirstButtonForegroundStyle: makeSpaceForegroundStyle(),
 
         spaceSecondButton: createButton(
@@ -135,15 +131,9 @@ local spaceModule = (
           ],
           action: 'space',
           [if Settings.keyboard_layout == 26 then 'swipeUpAction']: { sendKeys: 'Shift+space' },
-          notification: [
-            'spaceSecondButtonPreeditNotification',
-          ],
+          preediting: spacePreediting,
         },
         // 右侧空格键
-        spaceSecondButtonPreeditNotification: makeSpacePreeditNotification([
-          'spaceSecondButtonForegroundStyle',
-          if Settings.show_wanxiang then 'spaceSecondButtonForegroundStyle1' else null,
-        ]),
         spaceSecondButtonForegroundStyle: makeSpaceForegroundStyle(),
         spaceSecondButtonForegroundStyle1: makeWanxiangForegroundStyle(0.85),
 
@@ -159,17 +149,7 @@ local spaceModule = (
         ) + {
           action: { character: '.' },
           repeatAction: { character: '.' },
-          notification: [
-            'spaceRightButtonPreeditNotification',
-          ],
-        },
-        spaceRightButtonPreeditNotification: {
-          notificationType: 'preeditChanged',
-          backgroundStyle: 'alphabeticBackgroundStyle',
-          foregroundStyle: 'spaceRightButtonPreeditForegroundStyle',
-          action: Settings.tips_button_action,
-          swipeUpAction: { character: '.' },
-          hintSymbolsStyle: 'cn2enButtonHintSymbolsStyle',
+          preediting: tipsPreediting(Settings),
         },
         spaceRightButtonPreeditForegroundStyle:
           // 生成提示灯泡前景。
@@ -240,54 +220,8 @@ local enterModule = (
           baseHintStyles,
           false
         ) + {
-          backgroundStyle: [
-            {
-              styleName: 'systemButtonBackgroundStyle',
-              conditionKey: '$returnKeyType',
-              conditionValue: [0, 2, 3, 5, 8, 10, 11],
-            },
-            {
-              styleName: 'enterButtonBlueBackgroundStyle',
-              conditionKey: '$returnKeyType',
-              conditionValue: [1, 4, 6, 7, 9],
-            },
-          ],
-          foregroundStyle: [
-            {
-              styleName: 'enterButtonForegroundStyle0',
-              conditionKey: '$returnKeyType',
-              conditionValue: [0, 2, 3, 5, 8, 10, 11],
-            },
-            {
-              styleName: 'enterButtonForegroundStyle14',
-              conditionKey: '$returnKeyType',
-              conditionValue: [1, 4],
-            },
-            {
-              styleName: 'enterButtonForegroundStyle6',
-              conditionKey: '$returnKeyType',
-              conditionValue: [6],
-            },
-            {
-              styleName: 'enterButtonForegroundStyle7',
-              conditionKey: '$returnKeyType',
-              conditionValue: [7],
-            },
-            {
-              styleName: 'enterButtonForegroundStyle9',
-              conditionKey: '$returnKeyType',
-              conditionValue: [9],
-            },
-          ],
           action: 'enter',
-          notification: [
-            'garyReturnKeyTypeNotification',
-            'blueReturnKeyTypeNotification14',
-            'blueReturnKeyTypeNotification6',
-            'blueReturnKeyTypeNotification7',
-            'blueReturnKeyTypeNotification9',
-          ],
-        },
+        } + returnKeyHelpers.returnKeyStyles,
 
         // 回车键前景
         enterButtonForegroundStyle0: makeEnterForegroundStyle('回车'),
@@ -295,18 +229,13 @@ local enterModule = (
         enterButtonForegroundStyle7: makeEnterForegroundStyle('发送', true),
         enterButtonForegroundStyle14: makeEnterForegroundStyle('前往', true),
         enterButtonForegroundStyle9: makeEnterForegroundStyle('完成', true),
-
-        // returnKeyType 通知
-        garyReturnKeyTypeNotification: returnKeyHelpers.makeNotification([0, 2, 3, 5, 8, 10, 11], 'systemButtonBackgroundStyle', 'enterButtonForegroundStyle0'),
-        blueReturnKeyTypeNotification14: returnKeyHelpers.makeNotification([1, 4], 'enterButtonBlueBackgroundStyle', 'enterButtonForegroundStyle14'),
-        blueReturnKeyTypeNotification6: returnKeyHelpers.makeNotification([6], 'enterButtonBlueBackgroundStyle', 'enterButtonForegroundStyle6'),
-        blueReturnKeyTypeNotification7: returnKeyHelpers.makeNotification([7], 'enterButtonBlueBackgroundStyle', 'enterButtonForegroundStyle7'),
-        blueReturnKeyTypeNotification9: returnKeyHelpers.makeNotification([9], 'enterButtonBlueBackgroundStyle', 'enterButtonForegroundStyle9'),
       },
   }
 );
 
 {
+  tipsPreediting: tipsPreediting,
+
   buildBackspace(theme, orientation, keyboardLayout, color, fontSize, createButton, baseHintStyles)::
     backspaceModule.build(theme, orientation, keyboardLayout, color, fontSize, createButton, baseHintStyles),
 

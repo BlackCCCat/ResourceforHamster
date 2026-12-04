@@ -15,6 +15,7 @@ description: Use when modifying the WanxiangSkin Hamster3 keyboard under Resourc
 - 键盘专属长按和滑动数据位于对应键盘族的 `data.libsonnet`。
 - `tempPinyin` 可以复用拼音 26 键，因为它是明确的薄覆写入口。
 - `Custom.libsonnet` 是公开配置唯一入口。
+- 两版均生成 Schema v2。大小写和预编辑覆盖写入按键的 `uppercased`、`capsLocked`、`preediting`，回车类型、上一个动作和 Rime 选项使用 `states[].when`。
 - 不重新创建 `entries/`、`shared/` 或 `keyboards/common/`。
 
 ## 工作流程
@@ -54,7 +55,7 @@ description: Use when modifying the WanxiangSkin Hamster3 keyboard under Resourc
 - 布局运行时切换：受 `Custom.enable_layout_switcher` 总开关控制（默认 false）。关闭时只产出 `keyboard_layout` 指定的中文布局及对应英文返回路径，工具栏配置中的 `keyboard_switcher` 会被过滤；开启时产出六套中文布局和 `alphabetic9`~`alphabetic27` 返回路径，注册 `pinyin9`~`pinyin27` 槽位，并按 `Custom.keyboard_layout_schemas` 绑定 Rime 方案。14/17/18 键均发小写代表键，大写仅由 Shift 状态触发。
 - 目前 `keyboardType` 切换只对当前键盘会话有效，收起重开恢复 `pinyin` 主槽。不要宣称六种布局可持久记忆；参考皮肤使用的是一个键盘文件内的双态 `split` + `#toggleSplitState`，不能直接推广为六态。
 - `buildContext.withLayout(Settings, layout)`：布局相关分支必须读本布局的值；不要再让拼音键盘直接读 `Custom.libsonnet` 的全局 `keyboard_layout`。
-- `swipe_assist_mode`：仅中文 26 键；`none` 使用原通知，其他模式使用 `preeditChanged` 辅助通知并重排长按菜单。
+- `swipe_assist_mode`：仅中文 26 键；`none` 用 `states.when.lastAction` 匹配反斜杠，其他模式用 `preediting` 覆盖辅助方向及气泡，并重排长按菜单。
 - `button_123_config.show_swipe_indicators`：只控制 123Button 角标，不受 `show_swipe` 影响，也不控制动作。
 - `shift_config`：配置中文 26/27 键和 iPad 26 键的 Shift 预编辑动作与图标。上划的辅助筛选受 `keyboard_layout == 26` 限制；下划默认分词，可选辅助筛选。iPad 右 Shift 复用 `inputMode.shiftPreeditSwipeActions`。
 - `button_symbol_config`：九键/数字键盘符号按钮交互，不改变位置交换配置。

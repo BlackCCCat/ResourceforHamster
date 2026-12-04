@@ -45,7 +45,7 @@
 
 ### `jsonnet/components/key/`
 
-- `factory.libsonnet`：文字状态、数字状态、普通按钮、长按包装和回车通知工厂。
+- `factory.libsonnet`：文字与数字样式、按键大小写状态、长按包装和共用回车状态。
 - `interaction.libsonnet`：123Button 与 symbolButton 配置解析、长按数据和滑动目标。
 - `longPress.libsonnet`：长按菜单背景、选中样式和各项前景。
 - `swipe.libsonnet`：上下划前景、滑动气泡和滑动键盘切换样式。

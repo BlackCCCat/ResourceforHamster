@@ -30,22 +30,21 @@ local systemKeys = import '../../../components/systemKeys/index.libsonnet';
             if context.Settings.show_swipe then if std.objectHas(swipeDown, id) then id + 'ButtonDownForegroundStyle' else null else null,
           ]
         ),
-        [if std.length(actionKey) == 1 then 'uppercasedStateForegroundStyle']: std.filter(
-          function(x) x != null,
-          [
-            id + 'ButtonUppercasedStateForegroundStyle',
-            if context.Settings.show_swipe then if std.objectHas(swipeUp, id) then id + 'ButtonUpForegroundStyle' else null else null,
-            if context.Settings.show_swipe then if std.objectHas(swipeDown, id) then id + 'ButtonDownForegroundStyle' else null else null,
-          ]
-        ),
-        [if std.length(actionKey) == 1 then 'capsLockedStateForegroundStyle']: self.uppercasedStateForegroundStyle,
+        [if std.length(actionKey) == 1 then 'uppercased']: {
+          foregroundStyle: std.filter(
+            function(x) x != null,
+            [
+              id + 'ButtonUppercasedStateForegroundStyle',
+              if context.Settings.show_swipe then if std.objectHas(swipeUp, id) then id + 'ButtonUpForegroundStyle' else null else null,
+              if context.Settings.show_swipe then if std.objectHas(swipeDown, id) then id + 'ButtonDownForegroundStyle' else null else null,
+            ]
+          ),
+          action: { character: std.asciiUpper(actionKey) },
+        },
         hintStyle: id + 'ButtonHintStyle',
         action: {
-          // 14/17/18 键均发小写代表键；大写仅通过 uppercasedStateAction（shift）触发。
+          // 14/17/18 键均发小写代表键；Shift 状态发送大写代表键。
           character: actionKey,
-        },
-        [if std.length(actionKey) == 1 then 'uppercasedStateAction']: {
-          character: std.asciiUpper(actionKey),
         },
         [if std.objectHas(swipeUp, id) then 'swipeUpAction']: swipeUp[id].action,
         [if std.objectHas(swipeDown, id) then 'swipeDownAction']: swipeDown[id].action,
