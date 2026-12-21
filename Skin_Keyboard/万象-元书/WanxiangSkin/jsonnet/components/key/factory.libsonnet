@@ -83,7 +83,7 @@ local foregroundFactories = (
     o: '⦅o⦆',
     p: '⦇p⦈',
     q: '(q)',
-    r: '儿',
+    r: '〖r〗',
     s: '［s］',
     t: '⟨t⟩',
     u: '〈u〉',
